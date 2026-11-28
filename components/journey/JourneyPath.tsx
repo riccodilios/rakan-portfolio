@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,16 +12,17 @@ export default function JourneyPath() {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const glowRef = useRef<SVGPathElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const points = useMemo(() => {
     const count = journey.length;
     return journey.map((event, i) => {
-      const t = count === 1 ? 0.5 : i / (count - 1);
-      // Parabolic curve across a tall scroll canvas
-      const x = 18 + Math.sin(t * Math.PI) * 64;
-      const y = 6 + t * 88;
+      const t = count === 1 ? 0 : i / (count - 1);
+      // Wide S-curve with generous vertical spacing in viewBox units
+      const x = 20 + Math.sin(t * Math.PI) * 60;
+      const y = 8 + t * 84;
       const side = i % 2 === 0 ? "left" : "right";
-      return { ...event, x, y, side, index: i };
+      return { ...event, x, y, side, index: i, t };
     });
   }, []);
 
@@ -41,7 +42,8 @@ export default function JourneyPath() {
     () => {
       const path = pathRef.current;
       const glow = glowRef.current;
-      if (!path || !glow) return;
+      const root = rootRef.current;
+      if (!path || !glow || !root) return;
 
       const length = path.getTotalLength();
       gsap.set([path, glow], {
@@ -49,184 +51,193 @@ export default function JourneyPath() {
         strokeDashoffset: length,
       });
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1.1,
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          gsap.set([path, glow], {
+            strokeDashoffset: length * (1 - progress),
+          });
+
+          const idx = Math.min(
+            points.length - 1,
+            Math.floor(progress * points.length + 0.0001)
+          );
+          setActiveIndex((current) => (current === idx ? current : idx));
         },
       });
-
-      tl.to([path, glow], {
-        strokeDashoffset: 0,
-        ease: "none",
-        duration: 1,
-      });
-
-      gsap.utils.toArray<HTMLElement>(".journey-node").forEach((node, i) => {
-        gsap.fromTo(
-          node,
-          { opacity: 0.15, scale: 0.85 },
-          {
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: node,
-              start: "top 75%",
-              end: "top 40%",
-              scrub: true,
-            },
-          }
-        );
-
-        const card = rootRef.current?.querySelector(
-          `.journey-card-${i}`
-        ) as HTMLElement | null;
-        if (!card) return;
-        gsap.fromTo(
-          card,
-          { opacity: 0, y: 28, filter: "blur(6px)" },
-          {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: node,
-              start: "top 80%",
-              end: "top 45%",
-              scrub: true,
-            },
-          }
-        );
-      });
     },
-    { scope: rootRef }
+    { scope: rootRef, dependencies: [points.length] }
   );
+
+  const active = points[activeIndex] ?? points[0];
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40vh] bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.22),transparent_60%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[50vh] bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.22),transparent_60%)]" />
 
-      <div className="relative hidden min-h-[320vh] lg:block">
+      {/* Desktop: pinned spatial journey — one card at a time */}
+      <div className="relative hidden min-h-[420vh] lg:block">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-          <div className="container-site relative h-[86vh] w-full">
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full"
-            >
-              <defs>
-                <linearGradient id="journeyGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.15" />
-                  <stop offset="50%" stopColor="#a78bfa" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#818cf8" stopOpacity="0.35" />
-                </linearGradient>
-                <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="1.4" result="coloredBlur" />
-                  <feMerge>
-                    <feMergeNode in="coloredBlur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <path
-                d={pathD}
-                fill="none"
-                stroke="rgba(167,139,250,0.12)"
-                strokeWidth="0.55"
-              />
-              <path
-                ref={glowRef}
-                d={pathD}
-                fill="none"
-                stroke="url(#journeyGlow)"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                filter="url(#softGlow)"
-                opacity="0.55"
-              />
-              <path
-                ref={pathRef}
-                d={pathD}
-                fill="none"
-                stroke="#ede9fe"
-                strokeWidth="0.45"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            {points.map((point) => (
-              <div
-                key={point.id}
-                className="journey-node absolute"
-                style={{
-                  left: `${point.x}%`,
-                  top: `${point.y}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
+          <div className="container-site grid h-[86vh] w-full grid-cols-[1.05fr_0.95fr] items-center gap-10">
+            <div className="relative h-full">
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="absolute inset-0 h-full w-full"
               >
-                <div className="relative h-4 w-4">
-                  <div className="absolute inset-0 rounded-full bg-violet-300/40 blur-md" />
-                  <div className="absolute inset-[3px] rounded-full border border-violet-100/80 bg-white shadow-[0_0_18px_rgba(196,181,253,0.9)]" />
-                </div>
-              </div>
-            ))}
+                <defs>
+                  <linearGradient id="journeyGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.2" />
+                    <stop offset="50%" stopColor="#a78bfa" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#818cf8" stopOpacity="0.35" />
+                  </linearGradient>
+                  <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="1.6" result="coloredBlur" />
+                    <feMerge>
+                      <feMergeNode in="coloredBlur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path
+                  d={pathD}
+                  fill="none"
+                  stroke="rgba(167,139,250,0.14)"
+                  strokeWidth="0.7"
+                />
+                <path
+                  ref={glowRef}
+                  d={pathD}
+                  fill="none"
+                  stroke="url(#journeyGlow)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  filter="url(#softGlow)"
+                  opacity="0.55"
+                />
+                <path
+                  ref={pathRef}
+                  d={pathD}
+                  fill="none"
+                  stroke="#f5f3ff"
+                  strokeWidth="0.5"
+                  strokeLinecap="round"
+                />
+              </svg>
 
-            {points.map((point) => (
-              <div
-                key={`${point.id}-card`}
-                className={`journey-card-${point.index} absolute w-[min(42vw,280px)] sm:w-[min(36vw,320px)]`}
-                style={{
-                  left:
-                    point.side === "left"
-                      ? `clamp(0%, ${point.x - 34}%, 58%)`
-                      : `clamp(42%, ${point.x + 4}%, 68%)`,
-                  top: `${point.y}%`,
-                  transform: "translateY(-50%)",
-                }}
-              >
-                <div className="surface glass-glow rounded-2xl p-4 sm:p-5">
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="meta text-violet-300/80">{point.phase}</span>
-                    <span className="meta">
+              {points.map((point) => {
+                const isActive = point.index === activeIndex;
+                const isPast = point.index < activeIndex;
+                return (
+                  <div
+                    key={point.id}
+                    className="absolute transition-all duration-500"
+                    style={{
+                      left: `${point.x}%`,
+                      top: `${point.y}%`,
+                      transform: "translate(-50%, -50%)",
+                      opacity: isActive ? 1 : isPast ? 0.55 : 0.2,
+                      scale: isActive ? 1.15 : 1,
+                    }}
+                  >
+                    <div className="relative h-5 w-5">
+                      <div
+                        className={`absolute inset-0 rounded-full blur-md transition ${
+                          isActive ? "bg-violet-200/70" : "bg-violet-400/25"
+                        }`}
+                      />
+                      <div
+                        className={`absolute inset-[4px] rounded-full border ${
+                          isActive
+                            ? "border-white bg-white shadow-[0_0_22px_rgba(237,233,254,0.95)]"
+                            : "border-violet-200/50 bg-violet-300/40"
+                        }`}
+                      />
+                    </div>
+                    <div className="meta absolute left-6 top-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] text-violet-200/70">
                       {String(point.index + 1).padStart(2, "0")}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="relative flex h-full items-center">
+              <div
+                key={active.id}
+                className="surface glass-glow w-full rounded-3xl p-7 transition-all duration-500"
+              >
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="meta text-violet-300">{active.phase}</span>
+                  <span className="meta">
+                    {String(active.index + 1).padStart(2, "0")} /{" "}
+                    {String(points.length).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="font-display text-3xl tracking-tight text-white">
+                  {active.title}
+                </h3>
+                <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">
+                  {active.description}
+                </p>
+                {active.note && (
+                  <p className="mt-5 border-l border-violet-400/50 pl-4 text-sm text-[var(--text-faint)]">
+                    {active.note}
+                  </p>
+                )}
+
+                <div className="mt-8">
+                  <div className="mb-2 flex justify-between meta">
+                    <span>Progress</span>
+                    <span>
+                      {Math.round(((activeIndex + 1) / points.length) * 100)}%
                     </span>
                   </div>
-                  <h3 className="font-display text-base tracking-tight text-white sm:text-lg">
-                    {point.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-                    {point.description}
-                  </p>
-                  {point.note && (
-                    <p className="mt-3 border-l border-violet-400/40 pl-3 text-[11px] text-[var(--text-faint)]">
-                      {point.note}
-                    </p>
-                  )}
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-300 transition-all duration-500"
+                      style={{
+                        width: `${((activeIndex + 1) / points.length) * 100}%`,
+                      }}
+                    />
+                  </div>
                 </div>
+
+                <p className="meta mt-6 text-[var(--text-faint)]">
+                  Scroll to travel the path
+                </p>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="container-site pb-16 pt-4 lg:hidden">
-        <div className="space-y-4">
-          {journey.map((event, index) => (
-            <div key={event.id} className="surface rounded-2xl p-5">
-              <p className="meta mb-2">
+      {/* Mobile / tablet: spaced vertical timeline */}
+      <div className="container-site space-y-6 pb-16 pt-8 lg:hidden">
+        {journey.map((event, index) => (
+          <div key={event.id} className="relative pl-8">
+            <div className="absolute bottom-0 left-[7px] top-0 w-px bg-violet-400/25" />
+            <div className="absolute left-0 top-5 h-3.5 w-3.5 rounded-full border border-white bg-violet-300 shadow-[0_0_16px_rgba(196,181,253,0.8)]" />
+            <div className="surface glass-glow rounded-2xl p-5">
+              <p className="meta mb-2 text-violet-300/80">
                 {event.phase} · {String(index + 1).padStart(2, "0")}
               </p>
-              <h3 className="font-display text-lg">{event.title}</h3>
-              <p className="mt-2 text-sm text-[var(--text-muted)]">
+              <h3 className="font-display text-lg text-white">{event.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                 {event.description}
               </p>
+              {event.note && (
+                <p className="mt-3 border-l border-violet-400/40 pl-3 text-xs text-[var(--text-faint)]">
+                  {event.note}
+                </p>
+              )}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );
