@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const ProfileScene = dynamic(() => import("@/components/profile/ProfileScene"), {
   ssr: false,
   loading: () => (
-    <div className="surface glass-glow relative aspect-square w-full overflow-hidden rounded-3xl lg:min-h-[560px]">
+    <div className="surface glass-glow relative aspect-square w-full overflow-hidden rounded-3xl lg:h-[560px] lg:aspect-auto">
       <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.25),transparent_60%)]" />
       <p className="meta absolute bottom-4 left-4 text-violet-200/70">
         Loading 3D map...
