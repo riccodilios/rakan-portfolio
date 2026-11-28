@@ -15,8 +15,7 @@ export default function ProjectCard({
     <Link
       href={`/work/${project.slug}`}
       className={cn(
-        "group surface glass-glow block overflow-hidden rounded-2xl transition-all duration-300 hover:border-violet-300/40",
-        featured && "lg:col-span-1"
+        "group surface glass-glow block overflow-hidden rounded-[1.75rem] transition-all duration-300 hover:border-violet-300/40"
       )}
     >
       <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--border-soft)] bg-black/30">
@@ -25,20 +24,20 @@ export default function ProjectCard({
             src={project.image}
             alt={`${project.name} preview`}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 768px) 50vw, 50vw"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center px-6 text-center">
+          <div className="flex h-full items-center justify-center px-4 text-center sm:px-6">
             <p className="meta">{project.status}</p>
           </div>
         )}
       </div>
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
+      <div className="p-3.5 sm:p-6">
+        <div className="flex items-start justify-between gap-2 sm:gap-4">
           <div>
-            <p className="meta mb-3">{categoryLabels[project.category]}</p>
-            <h3 className="font-display text-xl tracking-tight text-[var(--text)]">
+            <p className="meta mb-2 sm:mb-3">{categoryLabels[project.category]}</p>
+            <h3 className="font-display text-base tracking-tight text-[var(--text)] sm:text-xl">
               {project.name}
             </h3>
           </div>
@@ -46,15 +45,12 @@ export default function ProjectCard({
             {project.ownership}
           </span>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+        <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)] sm:mt-3 sm:text-sm">
           {project.shortDescription}
         </p>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
           {project.stack.slice(0, 4).map((item) => (
-            <span
-              key={item}
-              className="border border-[var(--border-soft)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-faint)]"
-            >
+            <span key={item} className="chip">
               {item}
             </span>
           ))}

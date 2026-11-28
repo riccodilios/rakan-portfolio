@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const ProfileScene = dynamic(() => import("@/components/profile/ProfileScene"), {
   ssr: false,
   loading: () => (
-    <div className="surface glass-glow relative aspect-square w-full overflow-hidden rounded-3xl lg:h-[560px] lg:aspect-auto">
+    <div className="surface glass-glow relative aspect-square w-full overflow-hidden rounded-[1.75rem] lg:h-[560px] lg:aspect-auto">
       <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.25),transparent_60%)]" />
       <p className="meta absolute bottom-4 left-4 text-violet-200/70">
         Loading 3D map...
@@ -121,7 +121,7 @@ export default function EngineeringMap() {
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className="surface glass-glow rounded-3xl p-6 sm:p-8"
+            className="surface glass-glow rounded-[1.75rem] p-6 sm:p-8"
           >
             <p className="meta mb-3 text-violet-200/80">{active.number}</p>
             <h2 className="font-display text-2xl tracking-tight text-white sm:text-3xl">
@@ -131,14 +131,14 @@ export default function EngineeringMap() {
 
             <div className="mt-8">
               <p className="meta mb-4">Discipline graph</p>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2">
                 {active.disciplines.map((item, i) => (
                   <motion.div
                     key={item}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.03 }}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-sm text-[var(--text-muted)]"
+                    className="rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 text-sm text-[var(--text-muted)]"
                   >
                     {item}
                   </motion.div>
@@ -155,7 +155,7 @@ export default function EngineeringMap() {
                       <Link
                         key={project.slug}
                         href={`/work/${project.slug}`}
-                        className="flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-3 text-sm text-[var(--text-muted)] transition hover:border-violet-300/40 hover:bg-violet-500/10 hover:text-white"
+                        className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 px-4 py-3 text-sm text-[var(--text-muted)] transition hover:border-violet-300/40 hover:bg-violet-500/10 hover:text-white"
                       >
                         <span>{project.name}</span>
                         <span className="meta">{project.contribution}</span>

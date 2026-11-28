@@ -20,7 +20,7 @@ export default function HomePage() {
         title="Products and systems with engineering depth"
         description="A curated set of independent products, professional systems work, and research represented with accurate ownership and contribution context."
       >
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">
           {selected.map((project) => (
             <ProjectCard key={project.slug} project={project} featured />
           ))}
@@ -39,15 +39,15 @@ export default function HomePage() {
         title="Competency as a connected engineering system"
         description="Ten domains spanning software, data, AI, security, infrastructure, UX/HCI, research, and leadership | designed to show how disciplines interact."
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {domains.map((domain) => (
             <Link
               key={domain.id}
               href={`/profile#${domain.id}`}
-              className="surface-soft p-4 transition-colors hover:border-[var(--accent)]"
+              className="surface-soft p-4 transition-colors hover:border-[var(--accent)] sm:p-5"
             >
               <p className="meta mb-3">{domain.number}</p>
-              <p className="text-sm leading-snug text-[var(--text)]">
+              <p className="text-sm leading-snug text-[var(--text)] sm:text-base">
                 {domain.title}
               </p>
             </Link>
@@ -67,16 +67,16 @@ export default function HomePage() {
         title="Where the engineering has been applied"
         description="Distinct from technical competency: industries and domains where systems thinking has been put into practice."
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {industries.slice(0, 6).map((industry) => (
-            <div key={industry.id} className="surface p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="font-display text-lg tracking-tight">
+            <div key={industry.id} className="surface p-4 sm:p-6">
+              <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <h3 className="font-display text-base tracking-tight sm:text-lg">
                   {industry.title}
                 </h3>
                 <span className="meta">{levelLabels[industry.level]}</span>
               </div>
-              <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+              <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
                 {industry.description}
               </p>
             </div>
@@ -95,7 +95,7 @@ export default function HomePage() {
         eyebrow="Currently exploring"
         title="Directions under active attention"
       >
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {[
             {
               title: "Systems architecture",
@@ -109,10 +109,18 @@ export default function HomePage() {
               title: "PropTech expansion",
               text: "Interest in real-estate tokenization and blockchain integration as an emerging direction.",
             },
+            {
+              title: "Human-centered systems",
+              text: "Interfaces that reduce cognitive load and make complex technical decisions clearer.",
+            },
           ].map((item) => (
-            <div key={item.title} className="surface-soft p-5">
-              <h3 className="font-display text-lg tracking-tight">{item.title}</h3>
-              <p className="mt-3 text-sm text-[var(--text-muted)]">{item.text}</p>
+            <div key={item.title} className="surface-soft p-4 sm:p-5">
+              <h3 className="font-display text-base tracking-tight sm:text-lg">
+                {item.title}
+              </h3>
+              <p className="mt-3 text-xs text-[var(--text-muted)] sm:text-sm">
+                {item.text}
+              </p>
             </div>
           ))}
         </div>

@@ -416,9 +416,9 @@ export default function ProfileScene({
   onSelect: (index: number) => void;
 }) {
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-3xl lg:aspect-auto lg:h-[560px]">
+    <div className="relative aspect-square w-full overflow-hidden rounded-[1.75rem] lg:aspect-auto lg:h-[560px]">
       <SceneCanvas
-        className="surface glass-glow absolute inset-0 h-full w-full"
+        className="surface glass-glow absolute inset-0 h-full w-full rounded-[1.75rem]"
         camera={{ position: [0, 0.8, 8.2], fov: 38, near: 0.1, far: 50 }}
       >
         {(quality) => (

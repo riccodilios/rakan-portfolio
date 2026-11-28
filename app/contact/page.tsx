@@ -15,26 +15,22 @@ export default function ContactPage() {
       description="For systems work, product engineering, technical collaboration, or research discussions."
       narrow
     >
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <a
           href="mailto:rakanalhakim@proton.me"
-          className="surface flex flex-col gap-2 p-5 transition-colors hover:border-[var(--accent)] sm:flex-row sm:items-center sm:justify-between"
+          className="surface flex flex-col gap-2 p-5 transition-colors hover:border-[var(--accent)]"
         >
-          <div>
-            <p className="meta mb-2">Email</p>
-            <p className="text-base sm:text-lg break-all">rakanalhakim@proton.me</p>
-          </div>
-          <span className="meta text-[var(--accent)]">Write</span>
+          <p className="meta mb-2">Email</p>
+          <p className="break-all text-base sm:text-lg">rakanalhakim@proton.me</p>
+          <span className="meta mt-2 text-[var(--accent)]">Write</span>
         </a>
         <a
           href="tel:+966559978463"
-          className="surface flex flex-col gap-2 p-5 transition-colors hover:border-[var(--accent)] sm:flex-row sm:items-center sm:justify-between"
+          className="surface flex flex-col gap-2 p-5 transition-colors hover:border-[var(--accent)]"
         >
-          <div>
-            <p className="meta mb-2">Phone</p>
-            <p className="text-base sm:text-lg">+966 55 997 8463</p>
-          </div>
-          <span className="meta text-[var(--accent)]">Call</span>
+          <p className="meta mb-2">Phone</p>
+          <p className="text-base sm:text-lg">+966 55 997 8463</p>
+          <span className="meta mt-2 text-[var(--accent)]">Call</span>
         </a>
       </div>
 

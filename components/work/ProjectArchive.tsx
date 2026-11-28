@@ -127,7 +127,7 @@ export default function ProjectArchive({
               </h2>
               <span className="meta">{group.items.length}</span>
             </div>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
               {group.items.map((project) => (
                 <ProjectCard key={project.slug} project={project} />
               ))}

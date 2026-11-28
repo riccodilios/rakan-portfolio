@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ProfilePage() {
   return (
-    <div className="pb-24 pt-16 sm:pt-20">
+    <div className="paper-texture pb-24 pt-16 sm:pt-20">
       <div className="container-site mb-12 sm:mb-16">
         <p className="eyebrow mb-4">Technical profile</p>
         <h1 className="display max-w-4xl text-4xl sm:text-5xl md:text-6xl">

@@ -406,14 +406,20 @@ function Scene({
 export default function JourneyScene({
   progressRef,
   activeIndex,
+  fullBleed = false,
 }: {
   progressRef: React.MutableRefObject<number>;
   activeIndex: number;
+  fullBleed?: boolean;
 }) {
   return (
     <SceneCanvas
-      className="surface glass-glow relative h-[42vh] min-h-[240px] w-full overflow-hidden rounded-3xl lg:h-[70vh]"
-      camera={{ position: [3.2, 1.2, 5.2], fov: 42, near: 0.1, far: 60 }}
+      className={
+        fullBleed
+          ? "absolute inset-0 h-full w-full"
+          : "relative h-[42vh] min-h-[240px] w-full overflow-hidden rounded-[1.75rem] lg:h-[70vh]"
+      }
+      camera={{ position: [3.2, 1.2, 5.2], fov: fullBleed ? 46 : 42, near: 0.1, far: 60 }}
     >
       {(quality) => (
         <Scene

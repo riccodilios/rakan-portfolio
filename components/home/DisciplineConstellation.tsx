@@ -225,10 +225,10 @@ function Scene({ quality }: { quality: QualityProfile }) {
 
 export default function DisciplineConstellation() {
   return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-3xl sm:aspect-square sm:max-w-none lg:min-h-[520px] lg:aspect-auto">
+    <div className="relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-[1.75rem] sm:aspect-square sm:max-w-none lg:min-h-[520px] lg:aspect-auto">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.18),transparent_62%)]" />
       <SceneCanvas
-        className="surface glass-glow absolute inset-0 h-full w-full"
+        className="surface glass-glow absolute inset-0 h-full w-full rounded-[1.75rem]"
         camera={{ position: [0, 0.35, 5.8], fov: 38, near: 0.1, far: 40 }}
       >
         {(quality) => <Scene quality={quality} />}
