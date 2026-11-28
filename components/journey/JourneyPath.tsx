@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { journey } from "@/lib/journey";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -13,7 +14,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const JourneyScene = dynamic(() => import("@/components/journey/JourneyScene"), {
   ssr: false,
   loading: () => (
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.22),transparent_60%)]" />
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(139,92,246,0.12),transparent_55%)]" />
   ),
 });
 
@@ -29,19 +30,19 @@ export default function JourneyPath() {
       if (!root) return;
 
       let lastIndex = -1;
-      let lastReported = -1;
+      let lastBucket = -1;
 
       ScrollTrigger.create({
         trigger: root,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1.15,
+        scrub: 1.2,
         onUpdate: (self) => {
           const p = self.progress;
           progressRef.current = p;
-          const bucket = Math.round(p * 50);
-          if (bucket !== lastReported) {
-            lastReported = bucket;
+          const bucket = Math.round(p * 60);
+          if (bucket !== lastBucket) {
+            lastBucket = bucket;
             setProgress(p);
           }
           const idx = Math.min(
@@ -58,63 +59,113 @@ export default function JourneyPath() {
     { scope: rootRef }
   );
 
+  const goTo = (index: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+    const next = (index + journey.length) % journey.length;
+    const target =
+      root.offsetTop +
+      (next / Math.max(1, journey.length - 1)) * (root.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: target, behavior: "smooth" });
+  };
+
   const active = journey[activeIndex];
 
   return (
     <div
       ref={rootRef}
-      className="relative min-h-[420vh] sm:min-h-[460vh] lg:min-h-[520vh]"
+      className="relative min-h-[480vh] sm:min-h-[520vh] lg:min-h-[560vh]"
     >
-      {/* Full-viewport sticky stage — effect owns the page, not a side card */}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
-        <div className="absolute inset-3 overflow-hidden rounded-[2rem] border border-white/10 sm:inset-4 sm:rounded-[2.5rem] lg:inset-5">
-          <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(7,6,15,0.55)_100%)]" />
-          <div className="paper-texture absolute inset-0 z-[1] opacity-60" />
+        {/* Full-page stage — path owns the composition */}
+        <div className="absolute inset-2 overflow-hidden rounded-[1.75rem] border border-white/10 sm:inset-3 sm:rounded-[2.25rem] lg:inset-4">
+          <JourneyScene progressRef={progressRef} activeIndex={activeIndex} />
 
-          <JourneyScene progressRef={progressRef} activeIndex={activeIndex} fullBleed />
+          {/* Soft vignette — does not box the 3D into a card */}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(8,7,15,0.5)_100%)]" />
 
-          {/* Floating milestone copy over the full stage */}
-          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-5 sm:p-8 lg:p-10">
-            <div className="flex items-start justify-between gap-4">
-              <p className="meta text-violet-200/70">
-                {String(activeIndex + 1).padStart(2, "0")} — {active.phase}
+          {/* Editorial panel — left on desktop, bottom on mobile */}
+          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <p className="meta text-white/55">
+                05 — Journey · {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(journey.length).padStart(2, "0")}
               </p>
-              <p className="meta text-violet-200/50">
-                {Math.round(progress * 100)}%
-              </p>
+              <div className="pointer-events-auto flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous stage"
+                  onClick={() => goTo(activeIndex - 1)}
+                  className="rounded-full border border-white/15 bg-black/30 p-2 text-white/80 backdrop-blur-md transition hover:border-violet-300/40 hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next stage"
+                  onClick={() => goTo(activeIndex + 1)}
+                  className="rounded-full border border-white/15 bg-black/30 p-2 text-white/80 backdrop-blur-md transition hover:border-violet-300/40 hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="pointer-events-auto mx-auto w-full max-w-xl lg:mx-0 lg:ml-auto lg:max-w-md">
+            <div className="pointer-events-auto w-full max-w-md lg:max-w-sm">
               <AnimatePresence mode="wait">
-                <motion.div
+                <motion.article
                   key={active.id}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-[1.75rem] border border-white/12 bg-[#0b0918]/72 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-7"
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-[1.5rem] border border-white/10 bg-[#0a0914]/75 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-6"
                 >
-                  <h3 className="font-display text-2xl tracking-tight text-white sm:text-3xl">
+                  <p className="meta mb-2 text-violet-200/70">{active.phase}</p>
+                  <h2 className="font-display text-xl tracking-tight text-white sm:text-2xl">
                     {active.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
                     {active.description}
                   </p>
                   {active.note && (
-                    <p className="mt-4 border-l border-violet-400/40 pl-4 text-xs text-[var(--text-faint)] sm:text-sm">
+                    <p className="mt-3 border-l border-white/20 pl-3 text-xs text-[var(--text-faint)]">
                       {active.note}
                     </p>
                   )}
-                  <div className="mt-6 h-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-300 to-fuchsia-200"
-                      style={{ width: `${Math.max(4, progress * 100)}%` }}
-                    />
+
+                  <div className="mt-5">
+                    <div className="mb-1.5 flex justify-between meta text-[10px]">
+                      <span>Progress</span>
+                      <span>{Math.round(progress * 100)}%</span>
+                    </div>
+                    <div className="h-1 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-zinc-200 via-violet-300 to-violet-200"
+                        style={{ width: `${Math.max(3, progress * 100)}%` }}
+                      />
+                    </div>
                   </div>
-                  <p className="meta mt-4 text-[var(--text-faint)]">
-                    Scroll to travel the trajectory
-                  </p>
-                </motion.div>
+
+                  {/* Stage dots */}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {journey.map((ev, i) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        aria-label={`Go to ${ev.title}`}
+                        onClick={() => goTo(i)}
+                        className={`h-1.5 rounded-full transition-all ${
+                          i === activeIndex
+                            ? "w-6 bg-violet-200"
+                            : i < activeIndex
+                              ? "w-3 bg-violet-400/50"
+                              : "w-3 bg-white/15"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </motion.article>
               </AnimatePresence>
             </div>
           </div>
