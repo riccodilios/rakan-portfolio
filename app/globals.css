@@ -3,18 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --bg: #09090b;
-  --bg-elevated: #111114;
-  --surface: #16161a;
-  --surface-2: #1c1c22;
-  --border: #2a2a32;
-  --border-soft: #22222a;
-  --text: #f4f4f1;
-  --text-muted: #8b8b96;
-  --text-faint: #5c5c68;
-  --accent: #7a93ae;
-  --accent-soft: rgba(122, 147, 174, 0.14);
-  --accent-strong: #9bb0c5;
+  --bg: #07060f;
+  --bg-elevated: rgba(18, 14, 36, 0.72);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --border: rgba(196, 181, 253, 0.18);
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --text: #f5f3ff;
+  --text-muted: #b7b0d4;
+  --text-faint: #7c759a;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.14);
+  --accent-strong: #c4b5fd;
+  --glow: rgba(139, 92, 246, 0.35);
 }
 
 @layer base {
@@ -30,8 +31,8 @@
   }
 
   ::selection {
-    background: rgba(122, 147, 174, 0.28);
-    color: var(--text);
+    background: rgba(167, 139, 250, 0.35);
+    color: white;
   }
 
   a {
@@ -52,6 +53,17 @@
     @apply font-display font-medium tracking-[-0.04em] text-[var(--text)];
   }
 
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      120deg,
+      #ffffff 0%,
+      #ddd6fe 40%,
+      #a78bfa 75%,
+      #ffffff 100%
+    );
+  }
+
   .body-muted {
     @apply text-[var(--text-muted)] leading-relaxed;
   }
@@ -61,11 +73,23 @@
   }
 
   .surface {
-    @apply border border-[var(--border)] bg-[var(--surface)];
+    @apply border border-[var(--border)] backdrop-blur-xl;
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+      0 20px 50px rgba(0, 0, 0, 0.25);
   }
 
   .surface-soft {
-    @apply border border-[var(--border-soft)] bg-[var(--bg-elevated)];
+    @apply border border-[var(--border-soft)] backdrop-blur-lg;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .glass-glow {
+    box-shadow:
+      0 0 0 1px rgba(196, 181, 253, 0.12) inset,
+      0 0 40px rgba(139, 92, 246, 0.12),
+      0 24px 60px rgba(0, 0, 0, 0.35);
   }
 
   .meta {

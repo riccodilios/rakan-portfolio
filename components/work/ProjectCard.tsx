@@ -15,11 +15,11 @@ export default function ProjectCard({
     <Link
       href={`/work/${project.slug}`}
       className={cn(
-        "group block border border-[var(--border)] bg-[var(--bg-elevated)] transition-colors duration-300 hover:border-[var(--accent)]",
+        "group surface glass-glow block overflow-hidden rounded-2xl transition-all duration-300 hover:border-violet-300/40",
         featured && "lg:col-span-1"
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--border-soft)] bg-[var(--surface)]">
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--border-soft)] bg-black/30">
         {project.image ? (
           <Image
             src={project.image}

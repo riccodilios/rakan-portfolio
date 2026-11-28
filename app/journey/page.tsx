@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Section from "@/components/ui/Section";
-import { journey } from "@/lib/journey";
+import JourneyPath from "@/components/journey/JourneyPath";
 
 export const metadata: Metadata = {
   title: "Journey",
@@ -10,42 +9,19 @@ export const metadata: Metadata = {
 
 export default function JourneyPage() {
   return (
-    <Section
-      eyebrow="Professional journey"
-      title="Technical evolution over time"
-      description="A progression of practice and thinking. Exact years are omitted where records are incomplete."
-    >
-      <div className="relative">
-        <div className="absolute bottom-0 left-[11px] top-0 w-px bg-[var(--border)] sm:left-[15px]" />
-        <div className="space-y-8">
-          {journey.map((event, index) => (
-            <article key={event.id} className="relative pl-10 sm:pl-12">
-              <div className="absolute left-0 top-2 h-6 w-6 rounded-full border border-[var(--accent)] bg-[var(--bg)] sm:h-8 sm:w-8">
-                <div className="absolute inset-2 rounded-full bg-[var(--accent)] sm:inset-2.5" />
-              </div>
-              <div className="surface p-5 sm:p-7">
-                <div className="mb-3 flex flex-wrap items-center gap-3">
-                  <span className="meta">{event.phase}</span>
-                  <span className="meta text-[var(--text-faint)]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h2 className="font-display text-xl sm:text-2xl tracking-tight">
-                  {event.title}
-                </h2>
-                <p className="body-muted mt-3 text-sm sm:text-base">
-                  {event.description}
-                </p>
-                {event.note && (
-                  <p className="mt-4 border-l border-[var(--accent)] pl-3 text-sm text-[var(--text-faint)]">
-                    {event.note}
-                  </p>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+    <div>
+      <div className="container-site pt-16 sm:pt-20">
+        <p className="eyebrow mb-4">Professional journey</p>
+        <h1 className="display max-w-3xl text-4xl sm:text-5xl md:text-6xl">
+          <span className="text-gradient">Technical evolution</span>
+        </h1>
+        <p className="body-muted mt-5 max-w-2xl text-base sm:text-lg">
+          A scroll-mapped trajectory of practice and thinking — from early
+          programming through systems, research, products, and enterprise
+          engineering.
+        </p>
       </div>
-    </Section>
+      <JourneyPath />
+    </div>
   );
 }

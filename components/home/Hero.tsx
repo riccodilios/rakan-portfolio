@@ -7,17 +7,18 @@ import SystemMark from "@/components/home/SystemMark";
 export default function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-[var(--border-soft)]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.18),transparent_55%)]" />
       <div className="container-site grid items-center gap-12 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-28">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="eyebrow mb-6">Riyadh, Saudi Arabia</p>
           <h1 className="display text-4xl sm:text-5xl md:text-6xl leading-[1.05]">
-            Rakan Al Hakim
+            <span className="text-gradient">Rakan Al Hakim</span>
           </h1>
-          <p className="mt-6 max-w-xl text-xl sm:text-2xl font-display tracking-[-0.02em] text-[var(--text)]">
+          <p className="mt-6 max-w-xl text-xl sm:text-2xl font-display tracking-[-0.02em] text-white">
             Software Engineer. Systems Thinker. Technology Builder.
           </p>
           <p className="body-muted mt-6 max-w-xl text-base sm:text-lg">
@@ -34,9 +35,9 @@ export default function Hero() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.15 }}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.12 }}
           className="relative mx-auto w-full max-w-md lg:max-w-none"
         >
           <SystemMark />

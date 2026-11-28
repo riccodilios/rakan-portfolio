@@ -19,9 +19,12 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--border-soft)] bg-[rgba(9,9,11,0.85)] backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[var(--border-soft)] bg-[rgba(7,6,15,0.72)] backdrop-blur-xl">
       <div className="container-site flex h-16 items-center justify-between">
-        <Link href="/" className="font-display text-sm tracking-tight text-[var(--text)]">
+        <Link
+          href="/"
+          className="font-display text-sm tracking-tight text-white"
+        >
           Rakan Al Hakim
         </Link>
 
@@ -31,8 +34,8 @@ export default function SiteHeader() {
               key={link.href}
               href={link.href}
               className={cn(
-                "text-sm text-[var(--text-muted)] hover:text-[var(--text)]",
-                pathname.startsWith(link.href) && "text-[var(--text)]"
+                "text-sm text-[var(--text-muted)] hover:text-white",
+                pathname.startsWith(link.href) && "text-white"
               )}
             >
               {link.label}
@@ -52,7 +55,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-[var(--border-soft)] lg:hidden">
+        <div className="border-t border-[var(--border-soft)] bg-[rgba(7,6,15,0.95)] lg:hidden">
           <nav className="container-site flex flex-col gap-4 py-5">
             {links.map((link) => (
               <Link
@@ -61,7 +64,7 @@ export default function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className={cn(
                   "text-base text-[var(--text-muted)]",
-                  pathname.startsWith(link.href) && "text-[var(--text)]"
+                  pathname.startsWith(link.href) && "text-white"
                 )}
               >
                 {link.label}

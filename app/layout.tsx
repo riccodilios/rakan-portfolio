@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Syne, IBM_Plex_Mono } from "next/font/google";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import CosmicBackground from "@/components/layout/CosmicBackground";
 import "./globals.css";
 
 const sans = Inter({
@@ -67,8 +68,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
       <body className="font-sans">
+        <CosmicBackground />
         <SiteHeader />
-        <main className="min-h-screen">{children}</main>
+        <main className="relative min-h-screen">{children}</main>
         <SiteFooter />
       </body>
     </html>
