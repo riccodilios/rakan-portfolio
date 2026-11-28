@@ -25,14 +25,14 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
   "https://rakan-portfolio.netlify.app";
 
-const title = "Rakan Al Hakim — Software Engineer & Systems Thinker";
+const title = "Rakan Al Hakim | Software Engineer & Systems Thinker";
 const description =
   "Engineering across software, artificial intelligence, data systems, infrastructure, and emerging technologies. Based in Riyadh, Saudi Arabia.";
 
 export const metadata: Metadata = {
   title: {
     default: title,
-    template: "%s — Rakan Al Hakim",
+    template: "%s | Rakan Al Hakim",
   },
   description,
   metadataBase: new URL(siteUrl),
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: "/projects/rakan.png",
         width: 1200,
         height: 630,
-        alt: "Rakan Al Hakim — Portfolio",
+        alt: "Rakan Al Hakim | Portfolio",
       },
     ],
   },

@@ -20,7 +20,7 @@ export default function AboutPage() {
         <p>
           I work across software engineering, systems architecture, data and
           database systems, AI, infrastructure, cybersecurity, and interface
-          design. The connecting thread is not a single stack — it is an
+          design. The connecting thread is not a single stack | it is an
           interest in how technologies interact, how information moves, and how
           complex technical concepts become usable products.
         </p>

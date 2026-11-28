@@ -4,11 +4,11 @@ These items are intentionally incomplete or high-level until verified.
 
 ## Projects needing public-safe detail
 
-- **Hilm** — public overview, exact role/contribution, disclosable technical scope
-- **IGRC** — public overview, role boundaries, publishable case-study depth
-- **PABOS** — ownership, role, public description
-- **Capsule** — description, role, category, links, ownership
-- **Pace** — description, role, category, links, ownership
+- **Hilm** | public overview, exact role/contribution, disclosable technical scope
+- **IGRC** | public overview, role boundaries, publishable case-study depth
+- **PABOS** | ownership, role, public description
+- **Capsule** | description, role, category, links, ownership
+- **Pace** | description, role, category, links, ownership
 
 ## Case-study depth for live products
 

@@ -79,7 +79,7 @@ export default function JourneyPath() {
     <div ref={rootRef} className="relative">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[50vh] bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.22),transparent_60%)]" />
 
-      {/* Desktop: pinned spatial journey — one card at a time */}
+      {/* Desktop: pinned spatial journey | one card at a time */}
       <div className="relative hidden min-h-[420vh] lg:block">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
           <div className="container-site grid h-[86vh] w-full grid-cols-[1.05fr_0.95fr] items-center gap-10">

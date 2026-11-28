@@ -32,12 +32,12 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <div className="rule container-site" />
+      <div className="rule container-site my-4" />
 
       <Section
         eyebrow="Technical profile"
         title="Competency as a connected engineering system"
-        description="Ten domains spanning software, data, AI, security, infrastructure, UX/HCI, research, and leadership — designed to show how disciplines interact."
+        description="Ten domains spanning software, data, AI, security, infrastructure, UX/HCI, research, and leadership | designed to show how disciplines interact."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {domains.map((domain) => (
@@ -60,7 +60,7 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <div className="rule container-site" />
+      <div className="rule container-site my-4" />
 
       <Section
         eyebrow="Industry application"
@@ -89,7 +89,7 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <div className="rule container-site" />
+      <div className="rule container-site my-4" />
 
       <Section
         eyebrow="Currently exploring"

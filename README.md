@@ -1,4 +1,4 @@
-# Rakan Al Hakim — Engineering Portfolio
+# Rakan Al Hakim | Engineering Portfolio
 
 Premium personal engineering portfolio for [rakan-portfolio.netlify.app](https://rakan-portfolio.netlify.app).
 
@@ -12,14 +12,14 @@ Premium personal engineering portfolio for [rakan-portfolio.netlify.app](https:/
 
 ## Structure
 
-- `/` — Home
-- `/work` — Project archive + filters
-- `/work/[slug]` — Case studies
-- `/profile` — Interactive technical profile
-- `/industries` — Industry application profile
-- `/journey` — Technical evolution timeline
-- `/about` — Engineering approach
-- `/contact` — Contact
+- `/` | Home
+- `/work` | Project archive + filters
+- `/work/[slug]` | Case studies
+- `/profile` | Interactive technical profile
+- `/industries` | Industry application profile
+- `/journey` | Technical evolution timeline
+- `/about` | Engineering approach
+- `/contact` | Contact
 
 Content lives in `lib/` (`projects.ts`, `domains.ts`, `industries.ts`, `journey.ts`).
 

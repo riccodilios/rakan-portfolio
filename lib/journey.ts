@@ -6,7 +6,7 @@ export const journey: JourneyEvent[] = [
     phase: "Foundations",
     title: "Early programming",
     description:
-      "Started programming around age 10–11, beginning with a Python calculator and expanding into progressively more deliberate technical experiments.",
+      "Started programming around age 10-11, beginning with a Python calculator and expanding into progressively more deliberate technical experiments.",
   },
   {
     id: "web",

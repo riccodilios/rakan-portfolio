@@ -16,7 +16,7 @@ export default function JourneyPage() {
           <span className="text-gradient">Technical evolution</span>
         </h1>
         <p className="body-muted mt-5 max-w-2xl text-base sm:text-lg">
-          A scroll-mapped trajectory of practice and thinking — from early
+          A scroll-mapped trajectory of practice and thinking | from early
           programming through systems, research, products, and enterprise
           engineering.
         </p>

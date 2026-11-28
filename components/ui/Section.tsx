@@ -20,10 +20,10 @@ export default function Section({
   narrow,
 }: SectionProps) {
   return (
-    <section id={id} className={cn("py-20 sm:py-28", className)}>
+    <section id={id} className={cn("py-28 sm:py-36 lg:py-40", className)}>
       <div className={cn(narrow ? "max-w-3xl mx-auto px-5 sm:px-8" : "container-site")}>
         {(eyebrow || title || description) && (
-          <header className="mb-12 sm:mb-16 max-w-3xl">
+          <header className="mb-14 sm:mb-20 max-w-3xl">
             {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
             {title && (
               <h2 className="display text-3xl sm:text-4xl md:text-5xl leading-[1.1]">

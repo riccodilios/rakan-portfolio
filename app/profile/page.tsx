@@ -16,7 +16,7 @@ export default function ProfilePage() {
           <span className="text-gradient">An interconnected engineering system</span>
         </h1>
         <p className="body-muted mt-5 max-w-2xl text-base sm:text-lg">
-          A spatial map of ten technical domains — explore relationships between
+          A spatial map of ten technical domains | explore relationships between
           disciplines and the projects that evidence them.
         </p>
       </div>

@@ -3,7 +3,7 @@ export default function Head() {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://rakan-portfolio.netlify.app"
   ).replace(/\/$/, "");
   const ogImage = `${siteUrl}/projects/rakan.png`;
-  const title = "Rakan Al Hakim — Software Engineer & Systems Thinker";
+  const title = "Rakan Al Hakim | Software Engineer & Systems Thinker";
   const description =
     "Engineering across software, artificial intelligence, data systems, infrastructure, and emerging technologies.";
 

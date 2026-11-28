@@ -122,26 +122,26 @@ export default function ProjectCaseStudyPage({ params }: Props) {
         </aside>
 
         <div className="space-y-10">
-          <CaseBlock title="01 — Overview" body={project.overview} />
-          <CaseBlock title="02 — Problem or objective" body={project.problem} />
+          <CaseBlock title="01 | Overview" body={project.overview} />
+          <CaseBlock title="02 | Problem or objective" body={project.problem} />
           <CaseBlock
-            title="03 — My role"
+            title="03 | My role"
             body={`${project.role}. Contribution type: ${project.contribution}. Ownership: ${project.ownership}.`}
           />
           <CaseBlock
-            title="04 — Architecture and technical approach"
+            title="04 | Architecture and technical approach"
             body={project.architecture}
           />
           <CaseList
-            title="05 — Engineering contributions"
+            title="05 | Engineering contributions"
             items={project.contributions}
           />
-          <CaseList title="06 — Technologies used" items={project.stack} />
+          <CaseList title="06 | Technologies used" items={project.stack} />
           <CaseList
-            title="07 — Challenges and decisions"
+            title="07 | Challenges and decisions"
             items={project.challenges}
           />
-          <CaseBlock title="08 — Outcome and available evidence" body={project.outcome} />
+          <CaseBlock title="08 | Outcome and available evidence" body={project.outcome} />
 
           {project.needsConfirmation && project.needsConfirmation.length > 0 && (
             <div className="border border-[var(--border)] bg-[var(--accent-soft)] p-6">
