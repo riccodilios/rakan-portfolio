@@ -37,6 +37,14 @@ export const metadata: Metadata = {
   description,
   metadataBase: new URL(siteUrl),
   authors: [{ name: "Rakan Al Hakim" }],
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", type: "image/png" }],
+    shortcut: ["/favicon.png"],
+  },
   openGraph: {
     title,
     description,

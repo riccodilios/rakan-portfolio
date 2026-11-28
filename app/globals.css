@@ -38,6 +38,19 @@
   a {
     @apply transition-colors duration-300;
   }
+
+  /* Hide Netlify deploy/status badges injected into the page */
+  img[alt*="Netlify" i],
+  img[alt*="Deploys by Netlify" i],
+  a[href="https://www.netlify.com"] > img,
+  a[href="https://www.netlify.com/"] > img,
+  a[href^="https://www.netlify.com"][href$="/"] > img,
+  #netlify-badge,
+  .netlify-badge,
+  [data-netlify-badge],
+  iframe[title*="Netlify" i] {
+    display: none !important;
+  }
 }
 
 @layer components {
