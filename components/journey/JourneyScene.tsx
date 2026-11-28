@@ -30,8 +30,7 @@ function Trajectory({
 
   // Single continuous high-res tube body (avoid stacked translucent shells = "ribbon stripes")
   const body = useMemo(
-    // Thicker on mobile so the path still reads from the overview camera
-    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.14 : 0.1, radial, false),
+    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.11 : 0.095, radial, false),
     [curve, steps, radial, quality.mobile]
   );
   const core = useMemo(
@@ -39,7 +38,7 @@ function Trajectory({
       new THREE.TubeGeometry(
         curve,
         steps,
-        quality.mobile ? 0.048 : 0.034,
+        quality.mobile ? 0.038 : 0.032,
         Math.max(10, radial / 2),
         false
       ),
@@ -186,10 +185,11 @@ function Station({
 }) {
   const curve = useMemo(() => buildJourneyCurve(), []);
   const group = useRef<THREE.Group>(null);
+  const ringA = useRef<THREE.Group>(null);
+  const ringB = useRef<THREE.Group>(null);
   const v = STATION_VARIANTS[index % STATION_VARIANTS.length];
   const t = milestoneT(index);
   const pos = useMemo(() => curve.getPointAt(t), [curve, t]);
-  const segs = quality.tier === "low" ? 24 : 48;
 
   useFrame((_, delta) => {
     if (!group.current) return;
@@ -197,9 +197,14 @@ function Station({
     damp(group.current.scale, "x", target, 0.22, delta);
     damp(group.current.scale, "y", target, 0.22, delta);
     damp(group.current.scale, "z", target, 0.22, delta);
+
+    if (quality.reducedMotion) return;
+    const spin = (active ? 1.15 : 0.55) * delta;
+    if (ringA.current) ringA.current.rotation.z += spin;
+    if (ringB.current) ringB.current.rotation.z -= spin * 0.72;
   });
 
-  const mobileBoost = quality.mobile ? 1.35 : 1;
+  const mobileBoost = quality.mobile ? 1.25 : 1;
 
   return (
     <group position={pos} scale={mobileBoost}>
@@ -237,50 +242,62 @@ function Station({
             />
           </mesh>
 
-          {/* Primary precision ring */}
-          <mesh rotation={[Math.PI / 2 + v.tilt * 0.35, 0, index * 0.3]}>
-            <torusGeometry args={[v.ringA, 0.014, 16, quality.tier === "low" ? 48 : 96]} />
-            <meshPhysicalMaterial
-              color={active ? "#f5f3ff" : "#7c759a"}
-              metalness={0.95}
-              roughness={0.15}
-              emissive={active ? "#a78bfa" : "#2e1065"}
-              emissiveIntensity={active ? 0.35 : 0.05}
-            />
-          </mesh>
-
-          {/* Secondary ring — unique tilt */}
-          <mesh rotation={[Math.PI / 2, v.tilt, index * 0.5]}>
-            <torusGeometry args={[v.ringB, 0.008, 12, quality.tier === "low" ? 40 : 80]} />
-            <meshStandardMaterial
-              color={active ? "#e9d5ff" : "#4c4660"}
-              metalness={0.8}
-              roughness={0.25}
-              transparent
-              opacity={active ? 0.85 : 0.4}
-            />
-          </mesh>
-
-          {/* Orbital satellites */}
-          {Array.from({ length: v.satellites }).map((_, i) => {
-            const a = (i / v.satellites) * Math.PI * 2;
-            const r = v.ringB * 0.92;
-            return (
-              <mesh
-                key={i}
-                position={[Math.cos(a) * r, Math.sin(a * 1.3) * 0.08, Math.sin(a) * r]}
-              >
-                <octahedronGeometry args={[0.028, 0]} />
-                <meshStandardMaterial
-                  color={active ? "#ffffff" : "#a8a0c8"}
-                  emissive="#7c3aed"
-                  emissiveIntensity={active ? 0.5 : 0.1}
-                  metalness={0.6}
-                  roughness={0.25}
+          {/* Primary ring — spins in its orbital plane */}
+          <group rotation={[Math.PI / 2 + v.tilt * 0.35, 0, index * 0.3]}>
+            <group ref={ringA}>
+              <mesh>
+                <torusGeometry
+                  args={[v.ringA, 0.014, 16, quality.tier === "low" ? 48 : 96]}
+                />
+                <meshPhysicalMaterial
+                  color={active ? "#f5f3ff" : "#7c759a"}
+                  metalness={0.95}
+                  roughness={0.15}
+                  emissive={active ? "#a78bfa" : "#2e1065"}
+                  emissiveIntensity={active ? 0.35 : 0.05}
                 />
               </mesh>
-            );
-          })}
+            </group>
+          </group>
+
+          {/* Secondary ring — opposite spin, unique tilt */}
+          <group rotation={[Math.PI / 2, v.tilt, index * 0.5]}>
+            <group ref={ringB}>
+              <mesh>
+                <torusGeometry
+                  args={[v.ringB, 0.008, 12, quality.tier === "low" ? 40 : 80]}
+                />
+                <meshStandardMaterial
+                  color={active ? "#e9d5ff" : "#4c4660"}
+                  metalness={0.8}
+                  roughness={0.25}
+                  transparent
+                  opacity={active ? 0.85 : 0.4}
+                />
+              </mesh>
+
+              {/* Satellites ride the secondary ring */}
+              {Array.from({ length: v.satellites }).map((_, i) => {
+                const a = (i / v.satellites) * Math.PI * 2;
+                const r = v.ringB * 0.92;
+                return (
+                  <mesh
+                    key={i}
+                    position={[Math.cos(a) * r, Math.sin(a) * r, Math.sin(a * 1.3) * 0.06]}
+                  >
+                    <octahedronGeometry args={[0.028, 0]} />
+                    <meshStandardMaterial
+                      color={active ? "#ffffff" : "#a8a0c8"}
+                      emissive="#7c3aed"
+                      emissiveIntensity={active ? 0.5 : 0.1}
+                      metalness={0.6}
+                      roughness={0.25}
+                    />
+                  </mesh>
+                );
+              })}
+            </group>
+          </group>
 
           {active && (
             <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -325,27 +342,33 @@ function CameraRig({
 }) {
   const curve = useMemo(() => buildJourneyCurve(), []);
   const look = useRef(new THREE.Vector3());
-  const pos = useRef(new THREE.Vector3(0, quality.mobile ? 7.6 : 1.5, quality.mobile ? 24 : 8));
-  const mobileRef = useRef(quality.mobile);
+  const pos = useRef(new THREE.Vector3(0, 5, 18));
+  const age = useRef(0);
 
   useFrame((state, delta) => {
-    const goal = cameraGoalForProgress(curve, progress.current, quality.mobile);
-    if (mobileRef.current !== quality.mobile) {
-      mobileRef.current = quality.mobile;
+    age.current += delta;
+    const aspect = state.viewport.aspect || 1;
+    const goal = cameraGoalForProgress(
+      curve,
+      progress.current,
+      quality.mobile,
+      aspect
+    );
+    // Snap for the first frames so we never flash a close crop
+    if (age.current < 0.35) {
       pos.current.copy(goal.position);
       look.current.copy(goal.target);
+    } else {
+      const ease = 2.4;
+      pos.current.x = THREE.MathUtils.damp(pos.current.x, goal.position.x, ease, delta);
+      pos.current.y = THREE.MathUtils.damp(pos.current.y, goal.position.y, ease, delta);
+      pos.current.z = THREE.MathUtils.damp(pos.current.z, goal.position.z, ease, delta);
+      look.current.lerp(goal.target, 1 - Math.exp(-2.6 * delta));
     }
-    const ease = quality.mobile ? 1.6 : 2.6;
-    pos.current.x = THREE.MathUtils.damp(pos.current.x, goal.position.x, ease, delta);
-    pos.current.y = THREE.MathUtils.damp(pos.current.y, goal.position.y, ease, delta);
-    pos.current.z = THREE.MathUtils.damp(pos.current.z, goal.position.z, ease, delta);
     state.camera.position.copy(pos.current);
-    look.current.lerp(goal.target, 1 - Math.exp(-(quality.mobile ? 1.7 : 2.8) * delta));
     state.camera.lookAt(look.current);
     if (state.camera instanceof THREE.PerspectiveCamera) {
-      // Tall portrait needs a wide vertical FOV so horizontal track still fits
-      const targetFov = quality.mobile ? 58 : 40;
-      state.camera.fov = THREE.MathUtils.damp(state.camera.fov, targetFov, 4, delta);
+      state.camera.fov = goal.fov;
       state.camera.updateProjectionMatrix();
     }
   });
@@ -366,16 +389,13 @@ function Scene({
     <>
       <PerspectiveCamera
         makeDefault
-        position={quality.mobile ? [0, 7.6, 24] : [-2, 1.5, 8]}
-        fov={quality.mobile ? 58 : 40}
+        position={[0, 4, 14]}
+        fov={quality.mobile ? 52 : 42}
         near={0.1}
-        far={160}
+        far={120}
       />
       <color attach="background" args={["#08070f"]} />
-      <fog
-        attach="fog"
-        args={["#08070f", quality.mobile ? 26 : 12, quality.mobile ? 70 : 28]}
-      />
+      <fog attach="fog" args={["#08070f", 16, 48]} />
       <ambientLight intensity={0.38} />
       <directionalLight position={[5, 7, 6]} intensity={1.25} color="#f4f1ff" />
       <directionalLight position={[-4, 1, -2]} intensity={0.45} color="#94a3b8" />
@@ -386,16 +406,16 @@ function Scene({
       <Stations activeIndex={activeIndex} quality={quality} />
       <AmbientDust
         count={Math.max(70, Math.floor(quality.particles * (quality.mobile ? 0.9 : 0.5)))}
-        radius={quality.mobile ? 14 : 7}
-        size={quality.mobile ? 0.045 : 0.028}
+        radius={quality.mobile ? 10 : 8}
+        size={quality.mobile ? 0.04 : 0.028}
         opacity={quality.mobile ? 0.7 : 0.55}
       />
       <CameraRig progress={progressRef} quality={quality} />
 
       <ContactShadows
-        position={[0, -2.6, 0]}
+        position={[0, -3.2, 0]}
         opacity={quality.mobile ? 0.2 : 0.3}
-        scale={quality.mobile ? 32 : 24}
+        scale={22}
         blur={2.8}
         far={12}
       />
@@ -414,7 +434,7 @@ export default function JourneyScene({
   return (
     <SceneCanvas
       className="absolute inset-0 h-full w-full"
-      camera={{ position: [0, 7.6, 24], fov: 58, near: 0.1, far: 160 }}
+      camera={{ position: [0, 4, 14], fov: 46, near: 0.1, far: 120 }}
     >
       {(quality) => (
         <Scene

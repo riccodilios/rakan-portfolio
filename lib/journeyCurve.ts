@@ -2,71 +2,90 @@ import * as THREE from "three";
 import { journey } from "@/lib/journey";
 
 /**
- * Wide horizontal exhibition path.
- * Mobile: high, wide overview that keeps nearly the full track in frame.
+ * Compact sideways-U (opens toward +X). Bounding box is nearly square so a
+ * single overview camera can keep the full track in frame on any aspect ratio.
  */
 export function buildJourneyCurve() {
-  const pts: THREE.Vector3[] = [];
   const n = journey.length;
+  // Compact horseshoe — ~4.6 × 4.4 world units
+  const anchors = [
+    new THREE.Vector3(-0.9, 2.15, 0.45), // top tip
+    new THREE.Vector3(-1.85, 1.55, 0.75),
+    new THREE.Vector3(-2.25, 0.35, 0.35), // left mid (deep of U)
+    new THREE.Vector3(-2.05, -0.85, -0.2),
+    new THREE.Vector3(-1.25, -1.85, -0.45), // bottom-left bend
+    new THREE.Vector3(0.15, -2.15, -0.15), // bottom
+    new THREE.Vector3(1.35, -1.55, 0.3),
+    new THREE.Vector3(2.15, -0.25, 0.55), // right tip / end
+  ];
 
+  const guide = new THREE.CatmullRomCurve3(anchors, false, "catmullrom", 0.55);
+  const pts: THREE.Vector3[] = [];
   for (let i = 0; i < n; i++) {
     const t = n === 1 ? 0 : i / (n - 1);
-    const x = THREE.MathUtils.lerp(-6.5, 6.5, t);
-    const y =
-      Math.sin(t * Math.PI) * 0.85 +
-      Math.sin(t * Math.PI * 2.15) * 0.28;
-    const z =
-      Math.sin(t * Math.PI * 1.05) * 2.1 +
-      Math.cos(t * Math.PI * 0.55) * 0.35;
-    pts.push(new THREE.Vector3(x, y, z));
+    const p = guide.getPointAt(t);
+    p.y += Math.sin(t * Math.PI * 1.5) * 0.08;
+    p.z += Math.sin(t * Math.PI * 2) * 0.18;
+    pts.push(p);
   }
 
-  return new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5);
+  return new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
 }
 
 export function milestoneT(index: number) {
   return journey.length === 1 ? 0 : index / (journey.length - 1);
 }
 
+export function curveBounds(curve: THREE.CatmullRomCurve3) {
+  const samples = curve.getPoints(96);
+  const box = new THREE.Box3().setFromPoints(samples);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  // Include station ring radius so framing isn't tight against orbs
+  size.x += 1.4;
+  size.y += 1.4;
+  size.z += 0.8;
+  return { box, center, size };
+}
+
+/**
+ * Always frame the full track. Progress only nudges focus slightly.
+ * Distance is derived from viewport aspect so portrait and landscape both fit.
+ */
 export function cameraGoalForProgress(
   curve: THREE.CatmullRomCurve3,
   progress: number,
-  mobile: boolean
+  mobile: boolean,
+  aspect = 1
 ) {
   const t = THREE.MathUtils.clamp(progress, 0, 1);
   const point = curve.getPointAt(t);
   const ahead = curve.getPointAt(Math.min(1, t + 0.05));
+  const { center, size } = curveBounds(curve);
 
-  if (mobile) {
-    // Portrait FOV is vertical — pull way back + look at full span so X fits
-    const mid = curve.getPointAt(0.5);
-    const start = curve.getPointAt(0);
-    const end = curve.getPointAt(1);
-    const spanFocus = start.clone().lerp(end, 0.5);
-    spanFocus.lerp(mid, 0.4);
-    spanFocus.x = THREE.MathUtils.lerp(spanFocus.x, point.x, 0.1);
-    spanFocus.y = THREE.MathUtils.lerp(spanFocus.y, point.y, 0.08);
+  const fovDeg = mobile ? 50 : 44;
+  const vFov = THREE.MathUtils.degToRad(fovDeg);
+  const halfTan = Math.tan(vFov / 2);
+  const fitH = size.y / (2 * halfTan);
+  const fitW = size.x / (2 * halfTan * Math.max(aspect, 0.4));
+  // Always pull further than geometric fit — bloom + stage chrome eat margin
+  const padding = mobile ? 2.35 : 2.2;
+  const dist = Math.max(fitH, fitW, 11) * padding;
 
-    // Portrait: vFOV~58° → ~28° horizontal; z≈24 fills track without cropping ends
-    const position = new THREE.Vector3(spanFocus.x * 0.05, 7.6, 24);
-    const target = new THREE.Vector3(spanFocus.x, spanFocus.y - 0.4, spanFocus.z * 0.3);
+  const panelBias = mobile
+    ? new THREE.Vector3(0, 0.55, 0)
+    : new THREE.Vector3(0.85, 0.05, 0);
 
-    return { position, target, point, ahead };
-  }
+  const target = center.clone().add(panelBias).lerp(point, 0.04);
 
-  const far = curve.getPointAt(Math.min(1, t + 0.2));
+  // Slight high angle so the sideways-U reads as a full silhouette
   const position = new THREE.Vector3(
-    point.x * 0.12 + far.x * 0.1 - 0.45,
-    point.y + 2.05,
-    point.z * 0.06 + 8.4
-  );
-  const target = new THREE.Vector3(
-    point.x * 0.35 + ahead.x * 0.35 + far.x * 0.3,
-    point.y * 0.35 + ahead.y * 0.35 + far.y * 0.3 + 0.1,
-    point.z * 0.35 + ahead.z * 0.35 + far.z * 0.3
+    target.x * 0.1 - (mobile ? 0 : 0.4),
+    target.y + (mobile ? 1.6 : 1.35),
+    dist
   );
 
-  return { position, target, point, ahead };
+  return { position, target, point, ahead, fov: fovDeg };
 }
 
 export const STATION_VARIANTS = [
