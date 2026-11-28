@@ -8,38 +8,37 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
-        glass: {
-          light: "rgba(255, 255, 255, 0.1)",
-          medium: "rgba(255, 255, 255, 0.05)",
-          dark: "rgba(0, 0, 0, 0.1)",
+        ink: {
+          DEFAULT: "#09090b",
+          elevated: "#111114",
+          surface: "#16161a",
+          border: "#2a2a32",
+        },
+        mist: {
+          DEFAULT: "#f4f4f1",
+          muted: "#8b8b96",
+          faint: "#5c5c68",
+        },
+        accent: {
+          DEFAULT: "#7a93ae",
+          soft: "#9bb0c5",
         },
       },
-      backdropBlur: {
-        xs: "2px",
+      maxWidth: {
+        prose: "42rem",
       },
-      animation: {
-        "gradient": "gradient 15s ease infinite",
-        "float": "float 6s ease-in-out infinite",
-      },
-      keyframes: {
-        gradient: {
-          "0%, 100%": {
-            "background-size": "200% 200%",
-            "background-position": "left center",
-          },
-          "50%": {
-            "background-size": "200% 200%",
-            "background-position": "right center",
-          },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-20px)" },
-        },
+      transitionTimingFunction: {
+        editorial: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },
   plugins: [],
 };
+
 export default config;
