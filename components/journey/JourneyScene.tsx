@@ -30,7 +30,8 @@ function Trajectory({
 
   // Single continuous high-res tube body (avoid stacked translucent shells = "ribbon stripes")
   const body = useMemo(
-    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.11 : 0.095, radial, false),
+    // Slightly thinner so the U reads as a timeline stroke, not a pipe wall
+    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.08 : 0.07, radial, false),
     [curve, steps, radial, quality.mobile]
   );
   const core = useMemo(
@@ -38,7 +39,7 @@ function Trajectory({
       new THREE.TubeGeometry(
         curve,
         steps,
-        quality.mobile ? 0.038 : 0.032,
+        quality.mobile ? 0.028 : 0.024,
         Math.max(10, radial / 2),
         false
       ),

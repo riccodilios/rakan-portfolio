@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { journey } from "@/lib/journey";
+import { curveTToStationIndex, scrollToCurveT } from "@/lib/journeyCurve";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -39,16 +40,15 @@ export default function JourneyPath() {
         scrub: 1.2,
         onUpdate: (self) => {
           const p = self.progress;
-          progressRef.current = p;
+          // Scroll is even across stages; curve t is irregular (natural spacing)
+          const curveT = scrollToCurveT(p);
+          progressRef.current = curveT;
           const bucket = Math.round(p * 60);
           if (bucket !== lastBucket) {
             lastBucket = bucket;
             setProgress(p);
           }
-          const idx = Math.min(
-            journey.length - 1,
-            Math.floor(p * journey.length + 0.0001)
-          );
+          const idx = curveTToStationIndex(curveT);
           if (idx !== lastIndex) {
             lastIndex = idx;
             setActiveIndex(idx);

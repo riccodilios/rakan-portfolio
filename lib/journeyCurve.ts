@@ -1,57 +1,80 @@
 import * as THREE from "three";
-import { journey } from "@/lib/journey";
 
 /**
- * Compact sideways-U (opens toward +X). Bounding box is nearly square so a
- * single overview camera can keep the full track in frame on any aspect ratio.
+ * Wide sideways-U opening left (⊃): starts top-left, arcs deep to the right,
+ * returns bottom-left — natural timeline silhouette with uneven station spacing.
  */
 export function buildJourneyCurve() {
-  const n = journey.length;
-  // Compact horseshoe — ~4.6 × 4.4 world units
   const anchors = [
-    new THREE.Vector3(-0.9, 2.15, 0.45), // top tip
-    new THREE.Vector3(-1.85, 1.55, 0.75),
-    new THREE.Vector3(-2.25, 0.35, 0.35), // left mid (deep of U)
-    new THREE.Vector3(-2.05, -0.85, -0.2),
-    new THREE.Vector3(-1.25, -1.85, -0.45), // bottom-left bend
-    new THREE.Vector3(0.15, -2.15, -0.15), // bottom
-    new THREE.Vector3(1.35, -1.55, 0.3),
-    new THREE.Vector3(2.15, -0.25, 0.55), // right tip / end
+    new THREE.Vector3(-3.2, 1.95, 0.25), // start — top-left
+    new THREE.Vector3(-1.85, 2.15, 0.4),
+    new THREE.Vector3(-0.35, 2.05, 0.5),
+    new THREE.Vector3(1.1, 1.55, 0.45), // upper arm toward apex
+    new THREE.Vector3(2.35, 0.75, 0.25),
+    new THREE.Vector3(2.85, -0.05, 0.05), // right apex (deep of U)
+    new THREE.Vector3(2.4, -0.95, -0.15),
+    new THREE.Vector3(1.15, -1.7, -0.1), // lower arm returning left
+    new THREE.Vector3(-0.4, -2.05, 0.05),
+    new THREE.Vector3(-1.9, -2.0, 0.2),
+    new THREE.Vector3(-3.15, -1.7, 0.3), // end — bottom-left
   ];
 
-  const guide = new THREE.CatmullRomCurve3(anchors, false, "catmullrom", 0.55);
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0 : i / (n - 1);
-    const p = guide.getPointAt(t);
-    p.y += Math.sin(t * Math.PI * 1.5) * 0.08;
-    p.z += Math.sin(t * Math.PI * 2) * 0.18;
-    pts.push(p);
-  }
-
-  return new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.45);
+  return new THREE.CatmullRomCurve3(anchors, false, "catmullrom", 0.5);
 }
 
+/**
+ * Irregular station spacing — clusters and gaps like a real timeline.
+ */
+export const STATION_TIMES = [
+  0.0, // early
+  0.09, // web — close after start
+  0.22, // fullstack — gap
+  0.36, // python
+  0.45, // ai — closer pair approaching apex
+  0.58, // agency — just past apex
+  0.74, // modern — gap on return
+  1.0, // enterprise
+] as const;
+
 export function milestoneT(index: number) {
-  return journey.length === 1 ? 0 : index / (journey.length - 1);
+  const i = Math.min(Math.max(index, 0), STATION_TIMES.length - 1);
+  return STATION_TIMES[i];
+}
+
+/** Map even scroll 0→1 through irregular station times */
+export function scrollToCurveT(scroll: number) {
+  const p = THREE.MathUtils.clamp(scroll, 0, 1);
+  const n = STATION_TIMES.length;
+  const f = p * (n - 1);
+  const i = Math.min(Math.floor(f), n - 2);
+  const frac = f - i;
+  return THREE.MathUtils.lerp(STATION_TIMES[i], STATION_TIMES[i + 1], frac);
+}
+
+export function curveTToStationIndex(t: number) {
+  let best = 0;
+  let bestDist = Infinity;
+  for (let i = 0; i < STATION_TIMES.length; i++) {
+    const d = Math.abs(STATION_TIMES[i] - t);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  }
+  return best;
 }
 
 export function curveBounds(curve: THREE.CatmullRomCurve3) {
-  const samples = curve.getPoints(96);
+  const samples = curve.getPoints(128);
   const box = new THREE.Box3().setFromPoints(samples);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
-  // Include station ring radius so framing isn't tight against orbs
-  size.x += 1.4;
-  size.y += 1.4;
-  size.z += 0.8;
+  size.x += 1.5;
+  size.y += 1.5;
+  size.z += 0.9;
   return { box, center, size };
 }
 
-/**
- * Always frame the full track. Progress only nudges focus slightly.
- * Distance is derived from viewport aspect so portrait and landscape both fit.
- */
 export function cameraGoalForProgress(
   curve: THREE.CatmullRomCurve3,
   progress: number,
@@ -60,28 +83,26 @@ export function cameraGoalForProgress(
 ) {
   const t = THREE.MathUtils.clamp(progress, 0, 1);
   const point = curve.getPointAt(t);
-  const ahead = curve.getPointAt(Math.min(1, t + 0.05));
+  const ahead = curve.getPointAt(Math.min(1, t + 0.04));
   const { center, size } = curveBounds(curve);
 
-  const fovDeg = mobile ? 50 : 44;
+  const fovDeg = mobile ? 50 : 42;
   const vFov = THREE.MathUtils.degToRad(fovDeg);
   const halfTan = Math.tan(vFov / 2);
   const fitH = size.y / (2 * halfTan);
   const fitW = size.x / (2 * halfTan * Math.max(aspect, 0.4));
-  // Always pull further than geometric fit — bloom + stage chrome eat margin
-  const padding = mobile ? 2.35 : 2.2;
-  const dist = Math.max(fitH, fitW, 11) * padding;
+  const padding = mobile ? 2.2 : 2.05;
+  const dist = Math.max(fitH, fitW, 12) * padding;
 
   const panelBias = mobile
-    ? new THREE.Vector3(0, 0.55, 0)
-    : new THREE.Vector3(0.85, 0.05, 0);
+    ? new THREE.Vector3(0, 0.5, 0)
+    : new THREE.Vector3(0.9, 0.05, 0);
 
-  const target = center.clone().add(panelBias).lerp(point, 0.04);
+  const target = center.clone().add(panelBias).lerp(point, 0.035);
 
-  // Slight high angle so the sideways-U reads as a full silhouette
   const position = new THREE.Vector3(
-    target.x * 0.1 - (mobile ? 0 : 0.4),
-    target.y + (mobile ? 1.6 : 1.35),
+    target.x * 0.08 - (mobile ? 0 : 0.35),
+    target.y + (mobile ? 1.4 : 1.15),
     dist
   );
 
