@@ -59,10 +59,14 @@ export default function Capabilities() {
           {capabilities.map((capability, index) => (
             <motion.div
               key={capability.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 36, scale: 0.98 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.4, margin: "0px 0px -6% 0px" }}
+              transition={{
+                duration: 0.55,
+                delay: (index % 3) * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="glass glass-hover glass-reflection rounded-2xl p-8 group"
             >
               <motion.div
