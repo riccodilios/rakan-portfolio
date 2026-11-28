@@ -8,10 +8,14 @@ export default function AmbientDust({
   count = 120,
   radius = 6,
   color = "#c4b5fd",
+  size = 0.028,
+  opacity = 0.55,
 }: {
   count?: number;
   radius?: number;
   color?: string;
+  size?: number;
+  opacity?: number;
 }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
@@ -38,10 +42,10 @@ export default function AmbientDust({
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={0.028}
+        size={size}
         color={color}
         transparent
-        opacity={0.55}
+        opacity={opacity}
         depthWrite={false}
         sizeAttenuation
       />

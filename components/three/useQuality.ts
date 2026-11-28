@@ -31,9 +31,10 @@ function profileFor(tier: QualityTier, mobile: boolean, reducedMotion: boolean):
       tier,
       mobile,
       reducedMotion,
-      dpr: [1, 1],
-      particles: 40,
-      bloom: false,
+      // Keep a light cinematic pass even on low — grain/bloom are cheap enough
+      dpr: [1, 1.15],
+      particles: reducedMotion ? 20 : 70,
+      bloom: !reducedMotion,
       antialias: false,
       shadows: false,
     };
@@ -43,10 +44,11 @@ function profileFor(tier: QualityTier, mobile: boolean, reducedMotion: boolean):
       tier,
       mobile,
       reducedMotion,
-      dpr: [1, 1.35],
-      particles: 90,
-      bloom: !mobile,
-      antialias: !mobile,
+      dpr: [1, 1.5],
+      // Mobile still gets real particle density + bloom for look/feel
+      particles: mobile ? 120 : 110,
+      bloom: !reducedMotion,
+      antialias: true,
       shadows: false,
     };
   }
@@ -62,19 +64,25 @@ function profileFor(tier: QualityTier, mobile: boolean, reducedMotion: boolean):
   };
 }
 
+function readProfile(mobileBreakpoint: number): QualityProfile {
+  if (typeof window === "undefined") {
+    return profileFor("medium", false, false);
+  }
+  const mobile = window.matchMedia(`(max-width: ${mobileBreakpoint}px)`).matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return profileFor(detectTier(mobile, reducedMotion), mobile, reducedMotion);
+}
+
 export function useQuality(mobileBreakpoint = 768): QualityProfile {
+  // Detect synchronously on the client so mobile does not start on desktop camera/FOV
   const [profile, setProfile] = useState<QualityProfile>(() =>
-    profileFor("medium", false, false)
+    readProfile(mobileBreakpoint)
   );
 
   useEffect(() => {
     const mqMobile = window.matchMedia(`(max-width: ${mobileBreakpoint}px)`);
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      const mobile = mqMobile.matches;
-      const reducedMotion = mqMotion.matches;
-      setProfile(profileFor(detectTier(mobile, reducedMotion), mobile, reducedMotion));
-    };
+    const update = () => setProfile(readProfile(mobileBreakpoint));
     update();
     mqMobile.addEventListener("change", update);
     mqMotion.addEventListener("change", update);

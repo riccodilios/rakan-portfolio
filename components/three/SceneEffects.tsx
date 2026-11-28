@@ -11,19 +11,30 @@ export default function SceneEffects({
   quality: QualityProfile;
   intensity?: number;
 }) {
-  if (!quality.bloom || quality.reducedMotion) return null;
+  const bloomIntensity = quality.mobile ? intensity * 1.05 : intensity;
+  const noiseOpacity = quality.mobile ? 0.07 : 0.03;
+
+  // Always apply grain + vignette; bloom when quality allows (including mobile)
+  if (quality.reducedMotion || !quality.bloom) {
+    return (
+      <EffectComposer multisampling={0}>
+        <Vignette offset={0.28} darkness={0.55} />
+        <Noise opacity={noiseOpacity} />
+      </EffectComposer>
+    );
+  }
 
   return (
     <EffectComposer multisampling={quality.tier === "high" ? 4 : 0}>
       <Bloom
-        intensity={intensity}
-        luminanceThreshold={0.82}
+        intensity={bloomIntensity}
+        luminanceThreshold={0.78}
         luminanceSmoothing={0.35}
         mipmapBlur
-        kernelSize={KernelSize.MEDIUM}
+        kernelSize={quality.mobile ? KernelSize.SMALL : KernelSize.MEDIUM}
       />
-      <Vignette offset={0.28} darkness={0.55} />
-      <Noise opacity={0.025} />
+      <Vignette offset={0.26} darkness={0.58} />
+      <Noise opacity={noiseOpacity} />
     </EffectComposer>
   );
 }

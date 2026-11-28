@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { journey } from "@/lib/journey";
 
 /**
- * Wide horizontal exhibition path — designed to fill a camera at z≈5.5 looking
- * toward the active point, with the editorial panel occupying the left margin.
+ * Wide horizontal exhibition path.
+ * Mobile: high, wide overview that keeps nearly the full track in frame.
  */
 export function buildJourneyCurve() {
   const pts: THREE.Vector3[] = [];
@@ -11,7 +11,6 @@ export function buildJourneyCurve() {
 
   for (let i = 0; i < n; i++) {
     const t = n === 1 ? 0 : i / (n - 1);
-    // Span ~14 units in X with a clear S in depth
     const x = THREE.MathUtils.lerp(-6.5, 6.5, t);
     const y =
       Math.sin(t * Math.PI) * 0.85 +
@@ -38,16 +37,28 @@ export function cameraGoalForProgress(
   const point = curve.getPointAt(t);
   const ahead = curve.getPointAt(Math.min(1, t + 0.05));
 
-  // Pull further back so several stations + curve fill the stage
-  const dist = mobile ? 8.4 : 8.0;
-  const lift = mobile ? 2.1 : 1.9;
-  const sideBias = mobile ? 0.05 : -0.4;
+  if (mobile) {
+    // Portrait FOV is vertical — pull way back + look at full span so X fits
+    const mid = curve.getPointAt(0.5);
+    const start = curve.getPointAt(0);
+    const end = curve.getPointAt(1);
+    const spanFocus = start.clone().lerp(end, 0.5);
+    spanFocus.lerp(mid, 0.4);
+    spanFocus.x = THREE.MathUtils.lerp(spanFocus.x, point.x, 0.1);
+    spanFocus.y = THREE.MathUtils.lerp(spanFocus.y, point.y, 0.08);
 
-  const far = curve.getPointAt(Math.min(1, t + 0.18));
+    // Portrait: vFOV~58° → ~28° horizontal; z≈24 fills track without cropping ends
+    const position = new THREE.Vector3(spanFocus.x * 0.05, 7.6, 24);
+    const target = new THREE.Vector3(spanFocus.x, spanFocus.y - 0.4, spanFocus.z * 0.3);
+
+    return { position, target, point, ahead };
+  }
+
+  const far = curve.getPointAt(Math.min(1, t + 0.2));
   const position = new THREE.Vector3(
-    point.x * 0.12 + far.x * 0.1 + sideBias,
-    point.y + lift,
-    point.z * 0.08 + dist
+    point.x * 0.12 + far.x * 0.1 - 0.45,
+    point.y + 2.05,
+    point.z * 0.06 + 8.4
   );
   const target = new THREE.Vector3(
     point.x * 0.35 + ahead.x * 0.35 + far.x * 0.3,
@@ -58,7 +69,6 @@ export function cameraGoalForProgress(
   return { position, target, point, ahead };
 }
 
-/** Distinct station identities within one design system */
 export const STATION_VARIANTS = [
   { core: 0.16, ringA: 0.34, ringB: 0.48, tilt: 0.25, satellites: 2 },
   { core: 0.14, ringA: 0.32, ringB: 0.52, tilt: 0.55, satellites: 3 },

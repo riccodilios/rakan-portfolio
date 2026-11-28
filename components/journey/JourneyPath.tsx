@@ -84,6 +84,9 @@ export default function JourneyPath() {
           {/* Soft vignette — does not box the 3D into a card */}
           <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(8,7,15,0.5)_100%)]" />
 
+          {/* Film grain above canvas — paper-texture alone sits under WebGL */}
+          <div className="film-grain" aria-hidden />
+
           {/* Editorial panel — left on desktop, bottom on mobile */}
           <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
             <div className="flex items-center justify-between gap-3">
@@ -111,7 +114,7 @@ export default function JourneyPath() {
               </div>
             </div>
 
-            <div className="pointer-events-auto w-full max-w-md lg:max-w-sm">
+            <div className="pointer-events-auto w-full max-w-md self-end lg:max-w-sm">
               <AnimatePresence mode="wait">
                 <motion.article
                   key={active.id}
@@ -119,22 +122,23 @@ export default function JourneyPath() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-[1.5rem] border border-white/10 bg-[#0a0914]/75 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-6"
+                  className="rounded-[1.35rem] border border-white/10 bg-[#0a0914]/72 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:rounded-[1.5rem] sm:p-6"
                 >
-                  <p className="meta mb-2 text-violet-200/70">{active.phase}</p>
-                  <h2 className="font-display text-xl tracking-tight text-white sm:text-2xl">
+                  <p className="meta mb-1.5 text-violet-200/70 sm:mb-2">{active.phase}</p>
+                  <h2 className="font-display text-lg tracking-tight text-white sm:text-2xl">
                     {active.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {/* Shorter copy on mobile so the track stays visible above */}
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--text-muted)] sm:mt-3 sm:line-clamp-none">
                     {active.description}
                   </p>
                   {active.note && (
-                    <p className="mt-3 border-l border-white/20 pl-3 text-xs text-[var(--text-faint)]">
+                    <p className="mt-2 hidden border-l border-white/20 pl-3 text-xs text-[var(--text-faint)] sm:mt-3 sm:block">
                       {active.note}
                     </p>
                   )}
 
-                  <div className="mt-5">
+                  <div className="mt-4 sm:mt-5">
                     <div className="mb-1.5 flex justify-between meta text-[10px]">
                       <span>Progress</span>
                       <span>{Math.round(progress * 100)}%</span>
@@ -147,8 +151,7 @@ export default function JourneyPath() {
                     </div>
                   </div>
 
-                  {/* Stage dots */}
-                  <div className="mt-4 flex flex-wrap gap-1.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4">
                     {journey.map((ev, i) => (
                       <button
                         key={ev.id}

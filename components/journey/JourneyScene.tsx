@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Environment, Float, ContactShadows } from "@react-three/drei";
+import { Environment, Float, ContactShadows, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 import { damp } from "maath/easing";
 import { journey } from "@/lib/journey";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/journeyCurve";
 import SceneCanvas from "@/components/three/SceneCanvas";
 import SceneEffects from "@/components/three/SceneEffects";
+import AmbientDust from "@/components/three/AmbientDust";
 import type { QualityProfile } from "@/components/three/useQuality";
 
 function Trajectory({
@@ -29,7 +30,8 @@ function Trajectory({
 
   // Single continuous high-res tube body (avoid stacked translucent shells = "ribbon stripes")
   const body = useMemo(
-    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.08 : 0.1, radial, false),
+    // Thicker on mobile so the path still reads from the overview camera
+    () => new THREE.TubeGeometry(curve, steps, quality.mobile ? 0.14 : 0.1, radial, false),
     [curve, steps, radial, quality.mobile]
   );
   const core = useMemo(
@@ -37,7 +39,7 @@ function Trajectory({
       new THREE.TubeGeometry(
         curve,
         steps,
-        quality.mobile ? 0.028 : 0.034,
+        quality.mobile ? 0.048 : 0.034,
         Math.max(10, radial / 2),
         false
       ),
@@ -75,7 +77,7 @@ function Trajectory({
       <FlowDust
         curve={curve}
         progress={progress}
-        count={Math.floor(quality.particles * 0.7)}
+        count={Math.max(40, Math.floor(quality.particles * (quality.mobile ? 0.85 : 0.7)))}
       />
       <Traveler curve={curve} progress={progress} />
     </group>
@@ -154,7 +156,7 @@ function FlowDust({
         .copy(p)
         .addScaledVector(side, Math.cos(time + s.ph) * s.r)
         .addScaledVector(up, Math.sin(time * 0.85 + s.ph) * s.r * 0.5);
-      dummy.scale.setScalar(0.004);
+      dummy.scale.setScalar(0.006);
       dummy.updateMatrix();
       mesh.current!.setMatrixAt(i, dummy.matrix);
     });
@@ -165,7 +167,7 @@ function FlowDust({
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]}>
       <sphereGeometry args={[1, 6, 6]} />
-      <meshBasicMaterial color="#d8d4ec" transparent opacity={0.3} depthWrite={false} />
+      <meshBasicMaterial color="#e9d5ff" transparent opacity={0.45} depthWrite={false} />
     </instancedMesh>
   );
 }
@@ -197,13 +199,15 @@ function Station({
     damp(group.current.scale, "z", target, 0.22, delta);
   });
 
+  const mobileBoost = quality.mobile ? 1.35 : 1;
+
   return (
-    <group position={pos}>
+    <group position={pos} scale={mobileBoost}>
       <group ref={group}>
         <Float
-          speed={active ? 1.5 : 0.9}
-          floatIntensity={active ? 0.22 : 0.08}
-          rotationIntensity={0.1}
+          speed={active ? 1.6 : 1.05}
+          floatIntensity={active ? 0.28 : 0.12}
+          rotationIntensity={quality.reducedMotion ? 0 : 0.14}
         >
           {/* Graphite core */}
           <mesh>
@@ -321,16 +325,29 @@ function CameraRig({
 }) {
   const curve = useMemo(() => buildJourneyCurve(), []);
   const look = useRef(new THREE.Vector3());
-  const pos = useRef(new THREE.Vector3(-2, 1.5, 6));
+  const pos = useRef(new THREE.Vector3(0, quality.mobile ? 7.6 : 1.5, quality.mobile ? 24 : 8));
+  const mobileRef = useRef(quality.mobile);
 
   useFrame((state, delta) => {
     const goal = cameraGoalForProgress(curve, progress.current, quality.mobile);
-    pos.current.x = THREE.MathUtils.damp(pos.current.x, goal.position.x, 2.6, delta);
-    pos.current.y = THREE.MathUtils.damp(pos.current.y, goal.position.y, 2.6, delta);
-    pos.current.z = THREE.MathUtils.damp(pos.current.z, goal.position.z, 2.6, delta);
+    if (mobileRef.current !== quality.mobile) {
+      mobileRef.current = quality.mobile;
+      pos.current.copy(goal.position);
+      look.current.copy(goal.target);
+    }
+    const ease = quality.mobile ? 1.6 : 2.6;
+    pos.current.x = THREE.MathUtils.damp(pos.current.x, goal.position.x, ease, delta);
+    pos.current.y = THREE.MathUtils.damp(pos.current.y, goal.position.y, ease, delta);
+    pos.current.z = THREE.MathUtils.damp(pos.current.z, goal.position.z, ease, delta);
     state.camera.position.copy(pos.current);
-    look.current.lerp(goal.target, 1 - Math.exp(-2.8 * delta));
+    look.current.lerp(goal.target, 1 - Math.exp(-(quality.mobile ? 1.7 : 2.8) * delta));
     state.camera.lookAt(look.current);
+    if (state.camera instanceof THREE.PerspectiveCamera) {
+      // Tall portrait needs a wide vertical FOV so horizontal track still fits
+      const targetFov = quality.mobile ? 58 : 40;
+      state.camera.fov = THREE.MathUtils.damp(state.camera.fov, targetFov, 4, delta);
+      state.camera.updateProjectionMatrix();
+    }
   });
 
   return null;
@@ -347,28 +364,42 @@ function Scene({
 }) {
   return (
     <>
+      <PerspectiveCamera
+        makeDefault
+        position={quality.mobile ? [0, 7.6, 24] : [-2, 1.5, 8]}
+        fov={quality.mobile ? 58 : 40}
+        near={0.1}
+        far={160}
+      />
       <color attach="background" args={["#08070f"]} />
-      <fog attach="fog" args={["#08070f", 12, 28]} />
-      <ambientLight intensity={0.32} />
-      <directionalLight position={[5, 7, 6]} intensity={1.2} color="#f4f1ff" />
-      <directionalLight position={[-4, 1, -2]} intensity={0.4} color="#94a3b8" />
-      <pointLight position={[2, 2, 3]} intensity={0.5} color="#a78bfa" />
+      <fog
+        attach="fog"
+        args={["#08070f", quality.mobile ? 26 : 12, quality.mobile ? 70 : 28]}
+      />
+      <ambientLight intensity={0.38} />
+      <directionalLight position={[5, 7, 6]} intensity={1.25} color="#f4f1ff" />
+      <directionalLight position={[-4, 1, -2]} intensity={0.45} color="#94a3b8" />
+      <pointLight position={[2, 2, 3]} intensity={0.6} color="#a78bfa" />
       <Environment preset="studio" />
 
       <Trajectory progress={progressRef} quality={quality} />
       <Stations activeIndex={activeIndex} quality={quality} />
+      <AmbientDust
+        count={Math.max(70, Math.floor(quality.particles * (quality.mobile ? 0.9 : 0.5)))}
+        radius={quality.mobile ? 14 : 7}
+        size={quality.mobile ? 0.045 : 0.028}
+        opacity={quality.mobile ? 0.7 : 0.55}
+      />
       <CameraRig progress={progressRef} quality={quality} />
 
-      {!quality.mobile && (
-        <ContactShadows
-          position={[0, -2.4, 0]}
-          opacity={0.3}
-          scale={24}
-          blur={2.6}
-          far={8}
-        />
-      )}
-      <SceneEffects quality={quality} intensity={0.4} />
+      <ContactShadows
+        position={[0, -2.6, 0]}
+        opacity={quality.mobile ? 0.2 : 0.3}
+        scale={quality.mobile ? 32 : 24}
+        blur={2.8}
+        far={12}
+      />
+      <SceneEffects quality={quality} intensity={quality.mobile ? 0.55 : 0.4} />
     </>
   );
 }
@@ -383,7 +414,7 @@ export default function JourneyScene({
   return (
     <SceneCanvas
       className="absolute inset-0 h-full w-full"
-      camera={{ position: [-2, 1.5, 6], fov: 40, near: 0.1, far: 80 }}
+      camera={{ position: [0, 7.6, 24], fov: 58, near: 0.1, far: 160 }}
     >
       {(quality) => (
         <Scene
