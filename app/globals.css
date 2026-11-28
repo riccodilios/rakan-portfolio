@@ -128,7 +128,7 @@
   }
 
   .chip {
-    @apply rounded-full border border-[var(--border-soft)] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-faint)];
+    @apply rounded-full border border-[var(--border-soft)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--text-faint)];
   }
 
   .meta {
