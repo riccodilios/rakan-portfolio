@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -7,6 +8,18 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { domains } from "@/lib/domains";
 import { getProject } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+
+const ProfileScene = dynamic(() => import("@/components/profile/ProfileScene"), {
+  ssr: false,
+  loading: () => (
+    <div className="surface glass-glow relative aspect-square w-full overflow-hidden rounded-3xl lg:min-h-[560px]">
+      <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.25),transparent_60%)]" />
+      <p className="meta absolute bottom-4 left-4 text-violet-200/70">
+        Loading 3D map...
+      </p>
+    </div>
+  ),
+});
 
 export default function EngineeringMap() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -16,19 +29,6 @@ export default function EngineeringMap() {
     const hash = window.location.hash.replace("#", "");
     const idx = domains.findIndex((d) => d.id === hash);
     if (idx >= 0) setActiveIndex(idx);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
-        setActiveIndex((i) => (i + 1) % domains.length);
-      }
-      if (e.key === "ArrowLeft") {
-        setActiveIndex((i) => (i - 1 + domains.length) % domains.length);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const related = useMemo(
@@ -46,148 +46,47 @@ export default function EngineeringMap() {
     window.history.replaceState(null, "", `#${domains[next].id}`);
   };
 
-  const cx = 200;
-  const cy = 200;
-  const radius = 148;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        setActiveIndex((i) => {
+          const next = (i + 1) % domains.length;
+          window.history.replaceState(null, "", `#${domains[next].id}`);
+          return next;
+        });
+      }
+      if (e.key === "ArrowLeft") {
+        setActiveIndex((i) => {
+          const next = (i - 1 + domains.length) % domains.length;
+          window.history.replaceState(null, "", `#${domains[next].id}`);
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[1.1fr_0.9fr]">
-      <div className="surface glass-glow relative overflow-hidden rounded-3xl p-4 sm:p-6">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(167,139,250,0.22),transparent_45%),radial-gradient(circle_at_70%_80%,rgba(99,102,241,0.16),transparent_40%)]" />
-
-        <svg
-          viewBox="0 0 400 400"
-          className="relative z-10 h-auto w-full"
-          role="img"
-          aria-label="Technical domains map"
-        >
-          <defs>
-            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.05" />
-            </radialGradient>
-            <filter id="softGlow">
-              <feGaussianBlur stdDeviation="3" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          <circle
-            cx={cx}
-            cy={cy}
-            r={radius}
-            fill="none"
-            stroke="rgba(196,181,253,0.18)"
-            strokeWidth="1"
-            strokeDasharray="4 6"
-          />
-          <circle
-            cx={cx}
-            cy={cy}
-            r={radius * 0.62}
-            fill="none"
-            stroke="rgba(167,139,250,0.12)"
-            strokeWidth="1"
-          />
-
-          {domains.map((domain, index) => {
-            const angle = (index / domains.length) * Math.PI * 2 - Math.PI / 2;
-            const x = cx + Math.cos(angle) * radius;
-            const y = cy + Math.sin(angle) * radius;
-            const isActive = index === activeIndex;
-            return (
-              <g key={domain.id}>
-                <line
-                  x1={cx}
-                  y1={cy}
-                  x2={x}
-                  y2={y}
-                  stroke={
-                    isActive
-                      ? "rgba(196,181,253,0.75)"
-                      : "rgba(167,139,250,0.18)"
-                  }
-                  strokeWidth={isActive ? 2 : 1}
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={isActive ? 14 : 10}
-                  fill={isActive ? "#a78bfa" : "rgba(15,10,30,0.9)"}
-                  stroke={isActive ? "#ede9fe" : "rgba(196,181,253,0.45)"}
-                  strokeWidth={isActive ? 2 : 1.5}
-                  filter={isActive ? "url(#softGlow)" : undefined}
-                  className="cursor-pointer"
-                  onClick={() => go(index)}
-                />
-                <text
-                  x={x}
-                  y={y + 1}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill={isActive ? "#0f0a1e" : "#e9d5ff"}
-                  fontSize="8"
-                  fontFamily="ui-monospace, monospace"
-                  className="pointer-events-none"
-                >
-                  {domain.number}
-                </text>
-              </g>
-            );
-          })}
-
-          <circle cx={cx} cy={cy} r="46" fill="url(#coreGlow)" />
-          <circle
-            cx={cx}
-            cy={cy}
-            r="42"
-            fill="rgba(15,10,30,0.88)"
-            stroke="rgba(196,181,253,0.45)"
-            strokeWidth="1.5"
-          />
-          <text
-            x={cx}
-            y={cy - 6}
-            textAnchor="middle"
-            fill="#ddd6fe"
-            fontSize="9"
-            letterSpacing="1.5"
-            fontFamily="ui-monospace, monospace"
-          >
-            CORE
-          </text>
-          <text
-            x={cx}
-            y={cy + 10}
-            textAnchor="middle"
-            fill="#f5f3ff"
-            fontSize="11"
-            fontFamily="ui-sans-serif, system-ui, sans-serif"
-          >
-            Engineering
-          </text>
-        </svg>
-
-        <div className="relative z-20 mt-2 flex items-center justify-between gap-3">
+    <div className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+      <div>
+        <ProfileScene activeIndex={activeIndex} onSelect={go} />
+        <div className="mt-4 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => go(activeIndex - 1)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-violet-300/40 hover:bg-violet-500/15"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white transition hover:border-violet-300/40 hover:bg-violet-500/15"
           >
             <ChevronLeft className="h-4 w-4" />
             Prev
           </button>
-          <p className="meta text-center">
-            {active.number} / {String(domains.length).padStart(2, "0")} · click
-            nodes or use arrows
+          <p className="meta text-center text-violet-200/70">
+            {active.number} / {String(domains.length).padStart(2, "0")}
           </p>
           <button
             type="button"
             onClick={() => go(activeIndex + 1)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-violet-300/40 hover:bg-violet-500/15"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white transition hover:border-violet-300/40 hover:bg-violet-500/15"
           >
             Next
             <ChevronRight className="h-4 w-4" />
@@ -218,10 +117,10 @@ export default function EngineeringMap() {
         <AnimatePresence mode="wait">
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 14, rotateX: -6 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.28 }}
+            transition={{ duration: 0.3 }}
             className="surface glass-glow rounded-3xl p-6 sm:p-8"
           >
             <p className="meta mb-3 text-violet-200/80">{active.number}</p>
@@ -269,23 +168,6 @@ export default function EngineeringMap() {
                   </p>
                 )}
               </div>
-            </div>
-
-            <div className="mt-8 flex gap-3">
-              <button
-                type="button"
-                onClick={() => go(activeIndex - 1)}
-                className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/80 hover:border-violet-300/40"
-              >
-                Previous domain
-              </button>
-              <button
-                type="button"
-                onClick={() => go(activeIndex + 1)}
-                className="rounded-full bg-violet-500/25 px-4 py-2 text-sm text-white hover:bg-violet-500/40"
-              >
-                Next domain
-              </button>
             </div>
           </motion.div>
         </AnimatePresence>
